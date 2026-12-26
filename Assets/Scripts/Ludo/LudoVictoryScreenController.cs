@@ -29,7 +29,7 @@ namespace LudoEmpire.Ludo
         [SerializeField] private GameObject panelRoot;
         [SerializeField] private Text winnerText;
         [Tooltip("Scene to load when Main Menu is clicked. Must be added to Build Settings.")]
-        [SerializeField] private string mainMenuSceneName = "MainMenu";
+        [SerializeField] private string mainMenuSceneName = "Dashboard";
 
         public void Configure(LudoBoardLogic targetBoard, GameObject panel, Text winnerLabel, string targetMainMenuSceneName)
         {
@@ -38,7 +38,23 @@ namespace LudoEmpire.Ludo
             winnerText = winnerLabel;
             if (!string.IsNullOrEmpty(targetMainMenuSceneName)) mainMenuSceneName = targetMainMenuSceneName;
 
-            if (panelRoot != null) panelRoot.SetActive(false);
+            SetShown(false);
+        }
+
+        // This component sits on the panel itself, so the panel must stay active (or the win event is never
+        // heard); a CanvasGroup hides it instead.
+        private void Awake() => SetShown(false);
+
+        private bool _shown;
+
+        private void SetShown(bool shown)
+        {
+            _shown = shown;
+            if (panelRoot == null) return;
+            if (!panelRoot.TryGetComponent(out CanvasGroup group)) group = panelRoot.AddComponent<CanvasGroup>();
+            group.alpha = shown ? 1f : 0f;
+            group.blocksRaycasts = shown;
+            group.interactable = shown;
         }
 
         private void OnEnable()
@@ -54,15 +70,16 @@ namespace LudoEmpire.Ludo
         private void HandlePlayerFinished(PlayerColor winner)
         {
             if (panelRoot == null) return;
-            if (panelRoot.activeSelf) return; // already showing for an earlier winner - leave it as-is
+            if (_shown) return; // already showing for an earlier winner - leave it as-is
 
             if (winnerText != null)
             {
-                winnerText.text = $"{winner} Wins!";
+                winnerText.text = $"{winner.DisplayName()} Wins!";
                 winnerText.color = WinnerTextColors.TryGetValue(winner, out Color tint) ? tint : Color.white;
             }
 
-            panelRoot.SetActive(true);
+            panelRoot.transform.SetAsLastSibling();
+            SetShown(true);
         }
 
         /// <summary>Wired to the panel's Replay button - reloads the current scene for a fresh match.</summary>

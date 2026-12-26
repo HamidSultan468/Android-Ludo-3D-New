@@ -48,7 +48,7 @@ namespace LudoEmpire.Ludo
 
         // The 52 shared-path cells, in relative-path order starting at Red's start square (index 0).
         // Grid is 15x15, (col, row), 0-indexed. Verified to match LudoBoardLogic's start offsets:
-        // Red=0 -> (1,6), Green=13 -> (8,1), Yellow=26 -> (13,8), Blue=39 -> (6,13).
+        // Red=0 -> (1,6), Yellow=13 -> (8,1), Blue=26 -> (13,8), Green=39 -> (6,13).
         private static readonly Vector2Int[] PathCells =
         {
             new Vector2Int(1,6), new Vector2Int(2,6), new Vector2Int(3,6), new Vector2Int(4,6), new Vector2Int(5,6),
@@ -72,18 +72,18 @@ namespace LudoEmpire.Ludo
         private static readonly Dictionary<PlayerColor, Vector2Int[]> HomeStretchCells = new Dictionary<PlayerColor, Vector2Int[]>
         {
             { PlayerColor.Red, new[] { new Vector2Int(1,7), new Vector2Int(2,7), new Vector2Int(3,7), new Vector2Int(4,7), new Vector2Int(5,7), new Vector2Int(6,7) } },
-            { PlayerColor.Green, new[] { new Vector2Int(7,1), new Vector2Int(7,2), new Vector2Int(7,3), new Vector2Int(7,4), new Vector2Int(7,5), new Vector2Int(7,6) } },
-            { PlayerColor.Yellow, new[] { new Vector2Int(13,7), new Vector2Int(12,7), new Vector2Int(11,7), new Vector2Int(10,7), new Vector2Int(9,7), new Vector2Int(8,7) } },
-            { PlayerColor.Blue, new[] { new Vector2Int(7,13), new Vector2Int(7,12), new Vector2Int(7,11), new Vector2Int(7,10), new Vector2Int(7,9), new Vector2Int(7,8) } },
+            { PlayerColor.Yellow, new[] { new Vector2Int(7,1), new Vector2Int(7,2), new Vector2Int(7,3), new Vector2Int(7,4), new Vector2Int(7,5), new Vector2Int(7,6) } },
+            { PlayerColor.Blue, new[] { new Vector2Int(13,7), new Vector2Int(12,7), new Vector2Int(11,7), new Vector2Int(10,7), new Vector2Int(9,7), new Vector2Int(8,7) } },
+            { PlayerColor.Green, new[] { new Vector2Int(7,13), new Vector2Int(7,12), new Vector2Int(7,11), new Vector2Int(7,10), new Vector2Int(7,9), new Vector2Int(7,8) } },
         };
 
         // Top-left origin (col,row) of each color's 6x6 home-base quadrant.
         private static readonly Dictionary<PlayerColor, Vector2Int> YardOrigins = new Dictionary<PlayerColor, Vector2Int>
         {
             { PlayerColor.Red, new Vector2Int(0,0) },
-            { PlayerColor.Green, new Vector2Int(9,0) },
-            { PlayerColor.Yellow, new Vector2Int(9,9) },
-            { PlayerColor.Blue, new Vector2Int(0,9) },
+            { PlayerColor.Yellow, new Vector2Int(9,0) },
+            { PlayerColor.Blue, new Vector2Int(9,9) },
+            { PlayerColor.Green, new Vector2Int(0,9) },
         };
 
         private static readonly Vector2Int[] YardSlotLocalOffsets =
@@ -272,9 +272,9 @@ namespace LudoEmpire.Ludo
                 int start = color switch
                 {
                     PlayerColor.Red => 0,
-                    PlayerColor.Green => 13,
-                    PlayerColor.Yellow => 26,
-                    PlayerColor.Blue => 39,
+                    PlayerColor.Yellow => 13,
+                    PlayerColor.Blue => 26,
+                    PlayerColor.Green => 39,
                     _ => 0
                 };
                 startIndices.Add(start);

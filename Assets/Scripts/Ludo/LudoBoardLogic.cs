@@ -14,6 +14,12 @@ namespace LudoEmpire.Ludo
         Blue = 3
     }
 
+    public static class PlayerColorNames
+    {
+        /// <summary>Name shown to players. The SHAYAN board paints the "Red" seat pink.</summary>
+        public static string DisplayName(this PlayerColor color) => color == PlayerColor.Red ? "Pink" : color.ToString();
+    }
+
     /// <summary>
     /// Runtime state for a single goti (playing piece).
     /// PathPosition semantics: -1 = in base/yard, 0-50 = on the 52-cell shared path
@@ -94,18 +100,19 @@ namespace LudoEmpire.Ludo
         private static readonly Dictionary<PlayerColor, int> StartOffsets = new Dictionary<PlayerColor, int>
         {
             { PlayerColor.Red, 0 },
-            { PlayerColor.Green, 13 },
-            { PlayerColor.Yellow, 26 },
-            { PlayerColor.Blue, 39 }
+            // SHAYAN board, clockwise from the top-left: Pink(Red), Yellow, Blue, Green
+            { PlayerColor.Yellow, 13 },
+            { PlayerColor.Blue, 26 },
+            { PlayerColor.Green, 39 }
         };
 
         [Header("Players")]
-        [SerializeField] private PlayerColor[] turnOrder = { PlayerColor.Red, PlayerColor.Green, PlayerColor.Yellow, PlayerColor.Blue };
+        [SerializeField] private PlayerColor[] turnOrder = { PlayerColor.Red, PlayerColor.Yellow, PlayerColor.Blue, PlayerColor.Green };
         [Tooltip("Standard Ludo grants another roll for a 6 or a capture. Some rule sets also grant one for " +
                  "getting a token all the way home - leave OFF for strict traditional play.")]
         [SerializeField] private bool extraTurnOnReachingHome = false;
         [Tooltip("Pick a random player to roll first each new game (standard Ludo). The rotation order is " +
-                 "unchanged - it still cycles Red -> Green -> Yellow -> Blue from whoever starts.")]
+                 "unchanged - it still cycles clockwise: Red(Pink) -> Yellow -> Blue -> Green from whoever starts.")]
         [SerializeField] private bool randomizeStartingPlayer = false;
 
         [Header("Optional Visuals (assign for animated movement)")]
@@ -116,6 +123,8 @@ namespace LudoEmpire.Ludo
         [Tooltip("Indexed by PlayerColor (Red, Green, Yellow, Blue).")]
         [SerializeField] private YardWaypoints[] yardSlots = new YardWaypoints[4];
         [SerializeField] private float tokenMoveSpeed = 6f;
+        [Tooltip("Optional, indexed by PlayerColor: where a finished token rests inside the centre home.")]
+        [SerializeField] private Transform[] finishWaypoints = new Transform[4];
 
         [Header("Optional Dice Integration")]
         [Tooltip("If assigned, this board auto-registers whichever value the die reports for the current player.")]
@@ -161,7 +170,7 @@ namespace LudoEmpire.Ludo
         /// <summary>Resets all tokens to base and starts a fresh game with the given (or default 4-color) turn order.</summary>
         public void InitializeGame(PlayerColor[] players = null)
         {
-            turnOrder = (players != null && players.Length > 0) ? players : new[] { PlayerColor.Red, PlayerColor.Green, PlayerColor.Yellow, PlayerColor.Blue };
+            turnOrder = (players != null && players.Length > 0) ? players : new[] { PlayerColor.Red, PlayerColor.Yellow, PlayerColor.Blue, PlayerColor.Green };
 
             _tokensByColor = new Dictionary<PlayerColor, LudoToken[]>();
             foreach (var color in turnOrder)
@@ -519,6 +528,13 @@ namespace LudoEmpire.Ludo
             if (relativePosition < 0)
             {
                 return null;
+            }
+
+            if (relativePosition >= FinishPosition)
+            {
+                int c = (int)color;
+                return finishWaypoints != null && c < finishWaypoints.Length && finishWaypoints[c] != null
+                    ? finishWaypoints[c].position : (Vector3?)null;
             }
 
             if (relativePosition <= CommonPathRelativeMax)

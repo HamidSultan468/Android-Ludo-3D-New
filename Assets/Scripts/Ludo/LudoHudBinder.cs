@@ -92,7 +92,7 @@ namespace LudoEmpire.Ludo
             if (turnText == null) return;
 
             string who = (_allColorsHuman || color == humanColor) ? "You" : "AI";
-            turnText.text = $"{color}'s Turn ({who})";
+            turnText.text = $"{color.DisplayName()}'s Turn ({who})";
             turnText.color = TurnTextColors.TryGetValue(color, out Color tint) ? tint : Color.white;
 
             if (diceValueText != null) diceValueText.text = string.Empty; // clear the last player's roll
